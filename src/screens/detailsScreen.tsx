@@ -7,6 +7,9 @@ import {
   ScrollView,
   Image,
   Dimensions,
+  TouchableOpacity,
+  Linking,
+  Platform,
 } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/nav";
@@ -39,6 +42,22 @@ export default function DetailsScreen() {
 
     fetchDetails();
   }, [launchpadId]);
+
+  const openInMaps = () => {
+    if (!details) return;
+    const { latitude, longitude, name } = details;
+
+    const label = encodeURIComponent(name);
+    const latLng = `${latitude},${longitude}`;
+
+    // iOS uses Apple Maps by default, Android uses Google Maps
+    const url =
+      Platform.OS === "ios"
+        ? `http://maps.apple.com/?ll=${latLng}&q=${label}`
+        : `https://www.google.com/maps/search/?api=1&query=${latLng}&query_place_id=${label}`;
+
+    Linking.openURL(url);
+  };
 
   if (loading) {
     return (
@@ -82,6 +101,11 @@ export default function DetailsScreen() {
         {details.details ? (
           <Text style={styles.description}>{details.details}</Text>
         ) : null}
+
+        {/* Google Maps Button */}
+        <TouchableOpacity style={styles.mapButton} onPress={openInMaps}>
+          <Text style={styles.mapButtonText}>🗺 Open in Google Maps</Text>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -126,5 +150,17 @@ const styles = StyleSheet.create({
     color: "#ddd",
     marginTop: 12,
     lineHeight: 22,
+  },
+  mapButton: {
+    marginTop: 16,
+    backgroundColor: "#1E90FF",
+    padding: 12,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  mapButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
