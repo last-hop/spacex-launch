@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Image, StyleSheet, Text } from "react-native";
+import { View, Image, StyleSheet, Text, Animated } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useNavigation } from "@react-navigation/native";
 
@@ -8,13 +8,23 @@ type RootStackParamList = {
   Home: undefined;
 };
 
-const SplashScreen = () => {
+const SplashScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const fadeAnim = new Animated.Value(0);
 
   useEffect(() => {
+    // Fade-in animation
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1500,
+      useNativeDriver: true,
+    }).start();
+
+    // Navigate after 3s
     const timer = setTimeout(() => {
       navigation.replace("Home");
-    }, 5000); 
+    }, 3000);
+
     return () => clearTimeout(timer);
   }, [navigation]);
 
@@ -28,7 +38,11 @@ const SplashScreen = () => {
         style={styles.image}
         resizeMode="cover"
       />
-      <Text style={styles.text}>Welcome to SpaceX</Text>
+
+      {/* Animated Title */}
+      <Animated.Text style={[styles.text, { opacity: fadeAnim }]}>
+        Welcome to SpaceX 🚀
+      </Animated.Text>
     </View>
   );
 };
@@ -43,11 +57,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   image: {
-    ...StyleSheet.absoluteFillObject, 
+    ...StyleSheet.absoluteFillObject,
   },
   text: {
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: "bold",
     color: "white",
+    textAlign: "center",
   },
 });

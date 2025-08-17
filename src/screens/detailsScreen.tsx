@@ -14,17 +14,26 @@ import {
 import { RouteProp, useRoute } from "@react-navigation/native";
 import type { RootStackParamList } from "../navigation/nav";
 
+// Get screen width (used for image sizing)
 const { width } = Dimensions.get("window");
 
+// Define type for route props (so TS knows about params)
 type DetailsRouteProp = RouteProp<RootStackParamList, "Details">;
 
 export default function DetailsScreen() {
+  // Access route params (passed from InfiniteLaunchList)
   const route = useRoute<DetailsRouteProp>();
   const { launchpadId } = route.params;
 
+  // State: launchpad details data
   const [details, setDetails] = useState<any>(null);
+  // State: loading spinner
   const [loading, setLoading] = useState(true);
 
+  /**
+   * Fetch launchpad details from SpaceX API
+   * Triggered when component mounts or launchpadId changes
+   */
   useEffect(() => {
     const fetchDetails = async () => {
       try {
@@ -43,6 +52,11 @@ export default function DetailsScreen() {
     fetchDetails();
   }, [launchpadId]);
 
+  /**
+   * Opens the launchpad location in native Maps app
+   * - iOS → Apple Maps
+   * - Android → Google Maps
+   */
   const openInMaps = () => {
     if (!details) return;
     const { latitude, longitude, name } = details;
@@ -50,7 +64,6 @@ export default function DetailsScreen() {
     const label = encodeURIComponent(name);
     const latLng = `${latitude},${longitude}`;
 
-    // iOS uses Apple Maps by default, Android uses Google Maps
     const url =
       Platform.OS === "ios"
         ? `http://maps.apple.com/?ll=${latLng}&q=${label}`
@@ -59,6 +72,7 @@ export default function DetailsScreen() {
     Linking.openURL(url);
   };
 
+  // Show loading spinner until API returns data
   if (loading) {
     return (
       <View style={styles.center}>
@@ -67,6 +81,7 @@ export default function DetailsScreen() {
     );
   }
 
+  // Show fallback if no data available
   if (!details) {
     return (
       <View style={styles.center}>
@@ -77,6 +92,7 @@ export default function DetailsScreen() {
 
   return (
     <ScrollView style={styles.container}>
+      {/* Launchpad image (first one if available) */}
       {details.images?.large?.length > 0 && (
         <Image
           source={{ uri: details.images.large[0] }}
@@ -84,10 +100,13 @@ export default function DetailsScreen() {
         />
       )}
 
+      {/* Info card with details */}
       <View style={styles.infoCard}>
+        {/* Launchpad name */}
         <Text style={styles.title}>{details.name}</Text>
         <Text style={styles.subtitle}>{details.full_name}</Text>
 
+        {/* Key facts */}
         <Text style={styles.detailText}>
           📍 {details.locality}, {details.region}
         </Text>
@@ -98,11 +117,12 @@ export default function DetailsScreen() {
         </Text>
         <Text style={styles.detailText}>📌 Status: {details.status}</Text>
 
+        {/* Optional longer description */}
         {details.details ? (
           <Text style={styles.description}>{details.details}</Text>
         ) : null}
 
-        {/* Google Maps Button */}
+        {/* Open in Maps button */}
         <TouchableOpacity style={styles.mapButton} onPress={openInMaps}>
           <Text style={styles.mapButtonText}>🗺 Open in Google Maps</Text>
         </TouchableOpacity>
@@ -111,6 +131,7 @@ export default function DetailsScreen() {
   );
 }
 
+// ---------------- Styles ----------------
 const styles = StyleSheet.create({
   container: {
     flex: 1,
